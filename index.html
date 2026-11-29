@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily">
+<title>Daily Tracker</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#0e1423;--mute:#5d6678;--line:#d9dee8;--acc:#e8365d;--ok:#12a150;color-scheme:light;
+box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f1a;--card:#151b2b;--ink:#eef1f8;--mute:#9aa4ba;--line:#262e44;--acc:#ff5c7c;--ok:#3ddc84;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","SF Pro Rounded",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:16px}
+nav button{flex:1;padding:10px 0;border-radius:10px;font-weight:600;color:var(--mute)}
+nav button.on{background:var(--ink);color:var(--bg)}
+.day{display:flex;align-items:center;justify-content:space-between}
+.day h1{font-size:22px;margin:0}
+.day button{font-size:30px;width:44px;height:44px;border-radius:12px}
+.day button:disabled{opacity:.25}
+.ring{position:relative;width:170px;height:170px;margin:12px auto 20px}
+.ring svg{width:100%;height:100%}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:var(--line)}
+.ring .bar{stroke:var(--acc);stroke-linecap:round;transition:stroke-dasharray .3s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:40px;line-height:1}
+.ring span{color:var(--mute);font-size:13px}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tasks button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);padding:14px;border-radius:14px}
+.tasks i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line)}
+.tasks .done i{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 4px var(--card)}
+.tasks .done span:last-child{color:var(--mute);text-decoration:line-through}
+.t{flex:none;width:54px;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chips button{padding:8px 16px;border-radius:99px;background:var(--card);font-weight:600;color:var(--mute)}
+.chips button.on{background:var(--acc);color:#fff}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:center;min-height:min(64vh,500px);border-radius:26px;padding:28px 24px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.s h2{margin:0;font-size:18px;font-weight:600;opacity:.85}
+.s p{margin:0;font-size:18px}
+.n{font-size:clamp(64px,24vw,112px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.sub{opacity:.8;font-size:15px}
+.g1{background:linear-gradient(150deg,#6d28d9,#2563eb)}
+.g2{background:linear-gradient(150deg,#db2777,#f97316)}
+.g3{background:linear-gradient(150deg,#047857,#0e7490)}
+.g4{background:linear-gradient(150deg,#7c3aed,#db2777)}
+.g5{background:linear-gradient(150deg,#0f766e,#1d4ed8)}
+.g6{background:linear-gradient(150deg,#b45309,#be123c)}
+.g7{background:linear-gradient(150deg,#1e293b,#4f46e5)}
+.two{display:flex;gap:24px}
+.two .n{font-size:64px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:200px;margin-top:12px}
+.c{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.b{width:100%;background:rgba(255,255,255,.4);border-radius:4px}
+.b.hi{background:#fff}
+.c span{font-size:10px;height:12px;opacity:.85}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;margin-top:8px}
+.heat i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,var(--a))}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card p{margin:0 0 12px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn,.card button{padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;display:inline-block;cursor:pointer}
+.card .warn{background:var(--acc);color:#fff}
+.empty{text-align:center;color:var(--mute);padding:60px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.ring .bar,#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <button data-tab="today">Today</button>
+    <button data-tab="wrapped">Wrapped</button>
+    <button data-tab="data">Data</button>
+  </nav>
+  <div id="view"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+// @ts-check
+/** @typedef {{ id: string, time: string, label: string, days?: number[] }} Task */
+/** @typedef {Record<string, string[]>} Log */
+
+// Edit the schedule here. days uses 0 = Sunday ... 6 = Saturday.
+/** @type {readonly Task[]} */
+const TASKS = [
+  { id: 'novel', time: '6:00 AM', label: 'Write novel' },
+  { id: 'leetcode', time: '7:30 AM', label: 'LeetCode' },
+  { id: 'car', time: '8:30 AM', label: 'Move car for street sweeping', days: [1, 4] },
+  { id: 'study', time: '8:30 AM', label: 'Study or project', days: [0, 2, 3, 5, 6] },
+  { id: 'resumes', time: '10:00 AM', label: 'Resumes and applications' },
+  { id: 'youtube', time: '11:30 AM', label: 'YouTube channel' },
+  { id: 'exercise', time: '1:00 PM', label: 'Gym or walk' },
+  { id: 'project', time: '4:00 PM', label: 'Project or study' },
+  { id: 'leetcode2', time: '7:00 PM', label: 'LeetCode, session 2' },
+  { id: 'winddown', time: '8:00 PM', label: 'Wind down, no screens' },
+  { id: 'bed', time: '9:30 PM', label: 'In bed by 9:30' },
+];
+const GOOD_DAY = 0.7; // completion needed to count toward a streak
+const KEY = 'daily-tracker:v1';
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** @returns {Log} */
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const p = raw ? JSON.parse(raw) : {};
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  } catch { return {}; }
+}
+/** @type {Log} */
+let data = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch { toast('Could not save. Storage is blocked.'); }
+}
+
+/** @param {Date} d @returns {string} */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** @param {string} s @returns {Date} */
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+/** @param {string} s @param {number} n @returns {string} */
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+/** @param {string} s @returns {Task[]} */
+const tasksFor = s => { const w = parse(s).getDay(); return TASKS.filter(t => !t.days || t.days.includes(w)); };
+/** @param {string} s @returns {string[]} */
+const doneFor = s => { const ok = new Set(tasksFor(s).map(t => t.id)); return (data[s] || []).filter(i => ok.has(i)); };
+/** @param {string} s @returns {number} */
+const pct = s => { const n = tasksFor(s).length; return n ? doneFor(s).length / n : 0; };
+
+let tab = 'today';
+let range = 30;
+let lastToday = iso(new Date());
+let cur = lastToday;
+const view = /** @type {HTMLElement} */ (document.getElementById('view'));
+const toastEl = /** @type {HTMLElement} */ (document.getElementById('toast'));
+/** @type {number} */ let toastTimer = 0;
+/** @param {string} msg */
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/** @param {number} r @returns {string[]} */
+function daysInRange(r) {
+  const keys = Object.keys(data).filter(k => (data[k] || []).length).sort();
+  if (!keys.length) return [];
+  const today = iso(new Date());
+  let start = keys[0];
+  if (r !== 0) { const s = addDays(today, -(r - 1)); if (s > start) start = s; }
+  const out = [];
+  for (let d = start; d <= today; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+function streaks() {
+  const all = daysInRange(0);
+  let best = 0, run = 0;
+  for (const d of all) { if (pct(d) >= GOOD_DAY) { run++; best = Math.max(best, run); } else run = 0; }
+  const today = iso(new Date());
+  let d = pct(today) >= GOOD_DAY ? today : addDays(today, -1);
+  let now = 0;
+  while (all.length && d >= all[0] && pct(d) >= GOOD_DAY) { now++; d = addDays(d, -1); }
+  return { now, best };
+}
+
+function todayHTML() {
+  const list = tasksFor(cur);
+  const done = new Set(doneFor(cur));
+  const p = Math.round(pct(cur) * 100);
+  const today = iso(new Date());
+  const C = 2 * Math.PI * 44;
+  const label = cur === today ? 'Today' : parse(cur).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  return `<div class="day"><button data-act="prev" aria-label="Previous day">‹</button><h1>${label}</h1><button data-act="next" aria-label="Next day" ${cur >= today ? 'disabled' : ''}>›</button></div>
+  <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="track"/><circle cx="50" cy="50" r="44" class="bar" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div><b>${p}%</b><span>${done.size} of ${list.length}</span></div></div>
+  <ul class="tasks">${list.map(t => `<li><button data-act="toggle" data-id="${t.id}" class="${done.has(t.id) ? 'done' : ''}" aria-pressed="${done.has(t.id)}"><i></i><span class="t">${t.time}</span><span>${t.label}</span></button></li>`).join('')}</ul>`;
+}
+
+/** @param {number[]} vals @param {string[]} labs @param {number} [hi] */
+const bars = (vals, labs, hi = -1) => `<div class="bars">${vals.map((v, i) =>
+  `<div class="c"><div class="b${i === hi ? ' hi' : ''}" style="height:${Math.max(3, Math.round(v * 100))}%"></div><span>${labs[i]}</span></div>`).join('')}</div>`;
+
+function heat() {
+  const today = iso(new Date());
+  const start = addDays(today, -(parse(today).getDay() + 77));
+  let cells = '';
+  for (let i = 0; i < 84; i++) {
+    const d = addDays(start, i);
+    const a = d > today ? 0 : (data[d] || []).length ? 0.2 + 0.8 * pct(d) : 0.07;
+    cells += `<i style="--a:${a.toFixed(2)}"></i>`;
+  }
+  return `<div class="heat">${cells}</div>`;
+}
+
+function wrappedHTML() {
+  const chips = `<div class="chips">${[[7, '7 days'], [30, '30 days'], [0, 'All time']].map(([v, l]) =>
+    `<button data-act="range" data-v="${v}" class="${range === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const days = daysInRange(range);
+  if (!days.length) return chips + '<p class="empty">No data yet. Check off a task on the Today tab.</p>';
+  const pcts = days.map(pct);
+  const avg = pcts.reduce((a, b) => a + b, 0) / days.length;
+  const total = days.reduce((a, d) => a + doneFor(d).length, 0);
+  const planned = days.reduce((a, d) => a + tasksFor(d).length, 0);
+  const { now, best } = streaks();
+  const rates = TASKS.map(t => {
+    let n = 0, k = 0;
+    for (const d of days) if (tasksFor(d).some(x => x.id === t.id)) { n++; if (doneFor(d).includes(t.id)) k++; }
+    return { t, n, k, r: n ? k / n : 0 };
+  }).filter(x => x.n >= 3).sort((a, b) => b.r - a.r);
+  const wd = Array.from({ length: 7 }, () => ({ s: 0, n: 0 }));
+  days.forEach((d, i) => { const w = parse(d).getDay(); wd[w].s += pcts[i]; wd[w].n++; });
+  const wavg = wd.map(x => x.n ? x.s / x.n : 0);
+  const bestW = wavg.indexOf(Math.max(...wavg));
+  const recent = days.slice(-30);
+  const avgPct = Math.round(avg * 100);
+  const verdict = avg >= 0.8 ? 'Locked in.' : avg >= 0.5 ? 'Solid base. Push it higher.' : 'Rough stretch. Reset today.';
+  const top = rates[0], low = rates[rates.length - 1];
+  const habits = rates.length >= 2
+    ? `<h2>Most done</h2><p><b>${top.t.label}</b></p><p class="sub">${Math.round(top.r * 100)}% of ${top.n} days</p>
+       <h2 style="margin-top:18px">Most skipped</h2><p><b>${low.t.label}</b></p><p class="sub">${Math.round(low.r * 100)}% of ${low.n} days</p>`
+    : '<h2>Habits</h2><p>Track 3 or more days to compare habits.</p>';
+  return `${chips}<div class="slides">
+  <section class="s g1"><h2>Your ${range === 0 ? 'full run' : range + ' days'}</h2><div class="n">${days.length}</div><p>days tracked</p><p class="sub">${total} of ${planned} planned tasks done</p></section>
+  <section class="s g2"><h2>Average completion</h2><div class="n">${avgPct}%</div><p>${verdict}</p></section>
+  <section class="s g3"><h2>Streaks (days at ${Math.round(GOOD_DAY * 100)}% or more)</h2><div class="two"><div><div class="n">${now}</div><p class="sub">current</p></div><div><div class="n">${best}</div><p class="sub">best ever</p></div></div></section>
+  <section class="s g4">${habits}</section>
+  <section class="s g5"><h2>Best weekday</h2><div class="n">${wd[bestW].n ? DOW[bestW] : '-'}</div><p class="sub">${Math.round(wavg[bestW] * 100)}% average</p>${bars(wavg, DOW, bestW)}</section>
+  <section class="s g6"><h2>Last ${recent.length} days</h2>${bars(recent.map(pct), recent.map((d, i) => i % 5 === 0 ? d.slice(8) : ''))}</section>
+  <section class="s g7"><h2>Last 12 weeks</h2>${heat()}<p class="sub">Brighter means more done.</p></section>
+  </div><p class="hint">Swipe for more</p>`;
+}
+
+function dataHTML() {
+  const n = Object.keys(data).length;
+  return `<div class="card"><h2>Backup</h2><p>${n} day${n === 1 ? '' : 's'} saved in this browser. Download a copy now and then. Import merges into current data.</p>
+  <div class="row"><button data-act="export">Download</button><button data-act="copy">Copy</button><label class="btn">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div></div>
+  <div class="card"><h2>Erase everything</h2><p>Removes all saved days from this browser.</p><button class="warn" data-act="reset">Erase all data</button></div>
+  <p class="hint">Edit the TASKS array in the page source to change the schedule.</p>`;
+}
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => {
+    if (b instanceof HTMLElement) b.classList.toggle('on', b.dataset.tab === tab);
+  });
+  view.innerHTML = tab === 'today' ? todayHTML() : tab === 'wrapped' ? wrappedHTML() : dataHTML();
+}
+
+/** @param {string} text */
+function importData(text) {
+  try {
+    const p = JSON.parse(text);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('shape');
+    /** @type {Log} */
+    const out = {};
+    for (const [k, v] of Object.entries(p)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v)) out[k] = v.filter(x => typeof x === 'string');
+    }
+    data = { ...data, ...out };
+    save();
+    toast(`Imported ${Object.keys(out).length} days`);
+    render();
+  } catch { toast('Invalid backup file'); }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target instanceof Element ? e.target.closest('[data-act],[data-tab]') : null;
+  if (!(t instanceof HTMLElement)) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
+  switch (t.dataset.act) {
+    case 'toggle': {
+      const id = t.dataset.id;
+      if (!id) return;
+      const s = new Set(data[cur] || []);
+      if (s.has(id)) s.delete(id); else s.add(id);
+      data[cur] = [...s];
+      save(); render(); break;
+    }
+    case 'prev': cur = addDays(cur, -1); render(); break;
+    case 'next': if (cur < iso(new Date())) { cur = addDays(cur, 1); render(); } break;
+    case 'range': range = Number(t.dataset.v); render(); break;
+    case 'export': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      a.download = `daily-tracker-${iso(new Date())}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      break;
+    }
+    case 'copy':
+      navigator.clipboard.writeText(JSON.stringify(data)).then(() => toast('Backup copied'), () => toast('Copy blocked. Use Download.'));
+      break;
+    case 'reset':
+      if (confirm('Erase all saved days? This cannot be undone.')) { data = {}; save(); render(); toast('Erased'); }
+      break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && el.id === 'imp' && el.files && el.files[0]) {
+    el.files[0].text().then(importData, () => toast('Could not read file'));
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const now = iso(new Date());
+  if (now !== lastToday) { lastToday = now; cur = now; }
+  render();
+});
+
+try { navigator.storage?.persist?.(); } catch { /* ignore */ }
+render();
+</script>
+</body>
+</html>
